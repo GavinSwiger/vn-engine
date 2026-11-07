@@ -8,7 +8,7 @@ game folder (``.studio/`` and ``config.toml`` are someone else's when the game i
 every value is checked when read and again at use.
 
 - ``Prefs`` (frozen): ``provider``, ``models`` (per provider), ``address`` (the compatible
-  server's), ``steps`` (1–50, default 12), ``token_limit`` (10,000–10,000,000, default
+  server's), ``steps`` (1–200, default 50), ``token_limit`` (10,000–10,000,000, default
   500,000), ``consent`` ((provider, origin) pairs, at most 64, newest last) and ``env``
   (providers whose key comes from the environment variable, PR-F48-33).
 - ``load(folder=None)``: ``read_regular`` ≤ 64 KiB, strict UTF-8 JSON with duplicate keys
@@ -52,9 +52,9 @@ PROVIDERS: Final = (*KEY_PROVIDERS, CLAUDE_CODE)
 DEFAULT_MODELS: Final = MappingProxyType({ANTHROPIC: "claude-sonnet-5-5", OPENAI: "gpt-5",
                                           CLAUDE_CODE: "sonnet"})
 ANTHROPIC_MODELS: Final = ("claude-sonnet-5-5", "claude-opus-5-5")
-STEPS_DEFAULT: Final = 12
+STEPS_DEFAULT: Final = 50              # 12 until 2026-11-07: too few to fix a whole game
 STEPS_MIN: Final = 1
-STEPS_MAX: Final = 50
+STEPS_MAX: Final = 200
 TOKEN_LIMIT_DEFAULT: Final = 500_000
 TOKEN_LIMIT_MIN: Final = 10_000
 TOKEN_LIMIT_MAX: Final = 10_000_000

@@ -112,6 +112,11 @@ CHECK_UNKNOWN: Final = "Couldn't check this change: {reason}"
 CARD_SHOWN: Final = "Shown to the author as a card."
 ID_LINE: Final = "id: {id}"
 APPLY_HINT: Final = "apply_edit with this id writes it; nothing is written until then."
+# 2026-11-07: a card or an id echoes at most this many diff rows back to the model. The
+# model wrote the change, and every row stays in the chat and is re-read at each later step
+# (a game written in 20 changes echoed ~200,000 characters). The card shows every row.
+DIFF_ROWS_ECHOED: Final = 40
+DIFF_MORE: Final = "… {n} more diff lines, as you proposed them."
 
 # The line backstop (§7.2): an added line starting with one of these words (indent stripped),
 # or holding ``module(``, is code-bearing whatever the parser made of it.
@@ -862,16 +867,23 @@ def check_lines(proposal: Proposal) -> list[str]:
 
 def render(proposal: Proposal, *, id: str | None = None, card: bool = False) -> ToolText:
     """The ``propose_edit`` result: the summary, the id (MCP), each file's numbered diff,
-    the check texts, and how it is applied."""
+    the check texts, and how it is applied. With a card or an id, at most
+    ``DIFF_ROWS_ECHOED`` diff rows in all, then one ``DIFF_MORE`` line per file cut."""
     out = TextOut()
     out.echo(PROPOSED, proposal.summary)
     if id is not None:
         out.line(ID_LINE.format(id=id))
+    budget = DIFF_ROWS_ECHOED if card or id is not None else None
     for file in proposal.files:
         out.line(f"{one_line(file.ref)}{NEW_FILE_MARK if file.new else ''}, "
                  f"+{file.added} −{file.removed}:")
-        for row in file.diff:
+        rows = file.diff if budget is None else file.diff[:budget]
+        for row in rows:
             out.line(row)
+        if budget is not None:
+            budget -= len(rows)
+            if len(rows) < len(file.diff):
+                out.line(DIFF_MORE.format(n=f"{len(file.diff) - len(rows):,}"))
         for first, last in file.sent:
             out.record_range(file.ref, first, last)
     rows = check_lines(proposal)
@@ -886,7 +898,8 @@ def render(proposal: Proposal, *, id: str | None = None, card: bool = False) -> 
 
 
 __all__ = ["propose_settings", "verify_file",
-           "ADDS", "APPLY_HINT", "CARD_SHOWN", "CHANGES_MAX", "CHANGE_TEXT_MAX_BYTES",
+           "ADDS", "APPLY_HINT", "CARD_SHOWN", "CHANGES_MAX", "CHANGE_TEXT_MAX_BYTES", "DIFF_MORE",
+           "DIFF_ROWS_ECHOED",
            "CHECK_UNKNOWN", "CODE_NOTICE", "CODE_WORDS", "DOESNT_PARSE", "EMPTY_OLD",
            "FILES_MAX", "FIXES", "FIX_FIRST", "FOUND_MANY", "NEW_FILE_ONCE",
            "NEW_TEXT_MAX_BYTES", "NOT_FOUND", "NO_CHANGE", "NO_CODE_RUN", "NO_NEW_PROBLEMS",

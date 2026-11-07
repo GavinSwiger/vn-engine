@@ -33,7 +33,7 @@ def test_defaults_and_a_round_trip(user_dir):
     assert pf.load() == pf.Prefs()
     prefs = pf.Prefs()
     assert prefs.provider == "anthropic" and prefs.model() == "claude-sonnet-5-5"
-    assert prefs.steps == 12 and prefs.token_limit == 500_000
+    assert prefs.steps == 50 and prefs.token_limit == 500_000
     assert prefs.address == "http://localhost:11434/v1"
     changed = pf.Prefs(provider=ks.COMPATIBLE, address="http://localhost:1234/v1",
                        steps=50, token_limit=10_000).with_model(ks.COMPATIBLE, "qwen2.5:7b")
@@ -107,7 +107,7 @@ def test_ac_f48_36_wrong_types_take_each_fields_default(user_dir):
     write(user_dir, {"v": 1, "provider": "evil", "base_url": "http://evil",
                      "models": {"anthropic": "bad model\nX-Evil: 1", "openai": 5,
                                 "evil": "x", "compatible": "llama3.1:8b"},
-                     "address": "http://local‮host:11434", "steps": 51,
+                     "address": "http://local‮host:11434", "steps": 201,
                      "token_limit": True, "consent": [["anthropic", ANT_ORIGIN],
                                                       ["evil", "http://x:1"], "junk",
                                                       ["openai", "not an origin"]],
@@ -117,7 +117,7 @@ def test_ac_f48_36_wrong_types_take_each_fields_default(user_dir):
     assert loaded.model(ks.ANTHROPIC) == "claude-sonnet-5-5"
     assert loaded.model(ks.OPENAI) == pf.DEFAULT_MODELS[ks.OPENAI]
     assert loaded.model(ks.COMPATIBLE) == "llama3.1:8b" and "evil" not in loaded.models
-    assert loaded.steps == 12 and loaded.token_limit == 500_000
+    assert loaded.steps == 50 and loaded.token_limit == 500_000
     assert loaded.consent == (("anthropic", ANT_ORIGIN),) and loaded.env == frozenset()
     write(user_dir, {"v": 1, "steps": 0, "token_limit": 9_999, "address": 7})
     assert pf.load() == pf.Prefs()

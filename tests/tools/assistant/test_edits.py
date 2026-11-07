@@ -87,7 +87,7 @@ def test_ac15_the_overlay_check_reports_added_and_fixed_problems_on_disk_unchang
     assert "This change adds 1 problem(s):" in shown
     assert ('E43 script/main.vns line 8: there is no label named "bridg". Did you mean '
             '"bridge"?') in shown
-    assert "Fixes 1 problem(s)." in shown
+    assert "Fixes 2 problem(s)." in shown          # E43 and W321 (bridge ran out above river)
     assert tree(game) == before
     # A check that can't finish keeps the proposal, with 01 §6.3's text.
     slow = ToolBox(disk(game, FakeRunner(state=CheckState.TIMEOUT)), MODE_MCP, writer=Writer())
@@ -186,3 +186,20 @@ def test_pane_proposals_are_cards_from_the_plan(tmp_path):
     assert "id:" not in shown and shown.endswith(edits.CARD_SHOWN)
     assert edits.NO_CODE_RUN in shown and edits.CODE_NOTICE in shown
     assert len(cards) == 1 and cards[0].code and not cards[0].launch
+
+
+# --- 2026-11-07: a long change echoes at most DIFF_ROWS_ECHOED diff rows ------------------------
+
+def test_a_long_change_echoes_at_most_forty_diff_rows_and_the_card_keeps_them_all(tmp_path):
+    game = studio(tmp_path)
+    lines = "".join(f'    "Line {n}."\n' for n in range(1, 101))
+    box = ToolBox(disk(game, "real"), MODE_MCP, writer=Writer())
+    shown = call(box, change("script/ch3.vns", "", "label three:\n" + lines)).split("\n")
+    rows = [row for row in shown if row.startswith("+")]
+    assert len(rows) == edits.DIFF_ROWS_ECHOED == 40
+    assert "… 61 more diff lines, as you proposed them." in shown
+    assert shown[-1] == edits.APPLY_HINT
+    seen = []
+    pane_box = ToolBox(disk(game, "real"), MODE_PANE, on_proposal=seen.append)
+    call(pane_box, change("script/ch3.vns", "", "label three:\n" + lines))
+    assert len(seen[0].files[0].diff) == 101

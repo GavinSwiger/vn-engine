@@ -104,7 +104,7 @@ def test_ac_f48_32_fields_texts_defaults_and_ranges(studio, tmp_path, ai):
     assert page.key_status.cget("text") == "No key saved for http://localhost:11434."
     assert page.model_var.get() == ""
     # Limits clamp into their ranges; text that isn't a number goes back.
-    for typed, steps in (("99", 50), ("0", 1), ("seven", 1), ("20", 20)):
+    for typed, steps in (("999", 200), ("0", 1), ("seven", 1), ("20", 20)):
         page.steps_var.set(typed)
         page.apply_steps()
         assert page.steps_var.get() == str(steps) and page.prefs.steps == steps
