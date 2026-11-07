@@ -355,3 +355,115 @@ def test_a_settings_card_applies_to_config_toml_unsaved(studio, tmp_path, ai):
     other.buttons["apply"].invoke()
     ed.root.update()
     assert other.state == "stale" and "height = 900" not in text_of(ed, "config.toml")
+
+
+# --- 2026-11-07: the waiting bar, Apply all, Review, folding, following -------------------------
+
+def quiet_river(game: Path):
+    """Changes the same line as ``river``: once ``river`` is applied, this one is Stale."""
+    return propose(pane_workspace(game), {"summary": "A quiet river", "changes": [
+        {"file": CH2, "old_text": '    "The river."', "new_text": '    "The quiet river."'}]})
+
+
+def test_the_bar_counts_waiting_changes_and_apply_all_stops_at_a_stale_one(studio, tmp_path,
+                                                                          ai):
+    from engine.tools.editor.assistpane import APPLY_ALL, REVIEW
+    ai()
+    game = make_game(tmp_path)
+    ed = studio(game, mapped=True)
+    win = ed.win
+    pane = open_pane(ed)
+    assert pane.bar_texts() == []                                  # nothing waiting
+    first, second, third, fourth = (pane.add_card(make(game)) for make in (
+        two_files, river, quiet_river, new_file))
+    ed.root.update()
+    assert pane.bar_texts() == ["4 changes waiting", REVIEW, APPLY_ALL]
+    fourth.buttons["discard"].invoke()
+    assert pane.bar_texts()[0] == "3 changes waiting"
+    # Apply all: oldest first; the third can't apply once the second changed its line.
+    pane.apply_all_button.invoke()
+    ed.root.update()
+    assert [c.state for c in (first, second, third)] == ["applied", "applied", "stale"]
+    assert "jump bridge" in text_of(ed, CH2) and "The wide river." in text_of(ed, CH2)
+    assert "The quiet river." not in text_of(ed, CH2)
+    assert pane.bar_texts() == []                                  # none open now
+    # An applied card folds to its title, status and buttons; the stale one keeps its diff.
+    assert first.texts() == ["Bridge and a hello", APPLIED_MANY.format(n=2), "Show", "Undo"]
+    assert not first.details.winfo_manager() and third.details.winfo_manager()
+    # Undo opens it again: unfolded and counted.
+    second.buttons["undo"].invoke()
+    ed.root.update()
+    assert second.state == "open" and second.details.winfo_manager()
+    assert pane.bar_texts() == ["1 change waiting", REVIEW, "Apply"]
+
+
+def test_review_scrolls_to_each_waiting_change_in_turn(studio, tmp_path, ai):
+    ai()
+    game = make_game(tmp_path)
+    ed = studio(game, mapped=True)
+    pane = open_pane(ed)
+    pane.start_exchange("Fix the river.")
+    t = pane.transcript
+    one = pane.add_card(river(game))
+    for n in range(80):
+        pane.activity(f"Read scene {n}")
+    two = pane.add_card(two_files(game))
+    for n in range(80):
+        pane.activity(f"Read more {n}")
+    ed.root.update()
+    assert t.bbox(str(one.frame)) is None                          # far up the chat
+    pane.review_button.invoke()
+    ed.root.update()
+    assert t.bbox(str(one.frame)) is not None and t.bbox(str(two.frame)) is None
+    assert ed.root.focus_get() is one.buttons["apply"]
+    pane.review_button.invoke()                                    # again: the next one
+    ed.root.update()
+    assert t.bbox(str(two.frame)) is not None
+    pane.review_button.invoke()                                    # round to the first
+    ed.root.update()
+    assert t.bbox(str(one.frame)) is not None
+
+
+def test_new_text_follows_only_while_the_chat_is_at_its_end(studio, tmp_path, ai):
+    ai()
+    ed = studio(make_game(tmp_path), mapped=True)
+    pane = open_pane(ed)
+    pane.start_exchange("Read it all.")
+    t = pane.transcript
+    for n in range(120):
+        pane.activity(f"Line {n}")
+    ed.root.update()
+    assert t.bbox("end-2c") is not None                            # it followed
+    pane._scrollbar("moveto", 0.0)                                 # the author scrolls up
+    ed.root.update()
+    pane.activity("One more")
+    pane.add_card(river(make_game(tmp_path / "b")))
+    ed.root.update()
+    assert t.yview()[0] == 0.0                                     # left where they were
+    pane._scrollbar("moveto", 1.0)                                 # and back to the end
+    ed.root.update()
+    pane.activity("And another")
+    ed.root.update()
+    assert t.bbox("end-2c") is not None
+
+
+def test_new_chat_asks_first_while_changes_wait(studio, tmp_path, ai, monkeypatch):
+    from engine.tools.editor import assistwiring, dialogs
+    ai()
+    game = make_game(tmp_path)
+    ed = studio(game, mapped=True)
+    pane = open_pane(ed)
+    pane.add_card(river(game))
+    pane.add_card(two_files(game))
+    asked = []
+    monkeypatch.setattr(dialogs, "ask", lambda _p, text, buttons, **_k: asked.append(
+        (text, buttons)) or 1)                                     # Cancel
+    pane.new_chat_button.invoke()
+    assert asked == [(assistwiring.NEW_CHAT_MANY.format(n=2), ("New chat", "Cancel"))]
+    assert len(pane.cards) == 2
+    monkeypatch.setattr(dialogs, "ask", lambda *_a, **_k: 0)       # New chat
+    pane.new_chat_button.invoke()
+    assert pane.cards == [] and pane.bar_texts() == []
+    asked.clear()
+    pane.new_chat_button.invoke()                                  # nothing waiting: no ask
+    assert asked == []

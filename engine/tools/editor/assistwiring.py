@@ -27,7 +27,8 @@ tool layer's record), the streamed answer, activity lines, cards and the usage l
   undo step per file, unsaved, the check scheduled). Nothing else reaches the disk until
   the author saves. **Undo** follows F46's map-undo rule (every file's ``changes`` token
   unchanged; a made file is deleted through F45's Delete). **Ask again** sends §6.3's
-  message with a fresh snapshot.
+  message with a fresh snapshot. The pane's waiting bar (Review, Apply all) goes through
+  the same hooks; the **New chat** button asks first while a card is open (2026-11-07).
 - F58 (PR-14, 15; 04 §7.10): the newest open card's effect shows on the story map as a
   dashed preview, cleared on Apply (its new boxes land where the preview put them),
   Discard, Stale, New chat and the pane closing; a card whose touched scene changes goes
@@ -102,6 +103,10 @@ MENU = "AI Assistant"                   # View ▸ AI Assistant (Ctrl+Shift+A)
 SETTINGS_KINDS = frozenset({"key", "no_key", "model", "forbidden", "token_limit"})
 PREVIEW_READ_MAX = 1024 * 1024          # F58 I-12: a closed file read on Tk for the preview
 PREVIEW_NEW_MAX = 64 * 1024             # F58: a new file's proposed text, parsed in memory
+# New chat with cards still open (2026-11-07).
+NEW_CHAT_ONE = "1 change is still waiting. A new chat drops it, and it isn't applied."
+NEW_CHAT_MANY = "{n} changes are still waiting. A new chat drops them, and they aren't applied."
+NEW_CHAT_BUTTONS = ("New chat", "Cancel")
 
 
 def _script_ref(ref: str) -> bool:
@@ -132,7 +137,7 @@ class AssistWiring:
         wasn't: they share the column)."""
         self.assist_pane = AssistPane(
             self.hpane.master, fonts=self.fonts, scale=self.scale, on_send=self.assist_send,
-            on_stop=self.assist_stop, on_new_chat=self.assist_new_chat,
+            on_stop=self.assist_stop, on_new_chat=self.assist_new_chat_pressed,
             on_close=self.toggle_assistant, on_settings=self.assist_settings,
             on_connect=self.connect_ai_app, on_link=self.assist_link,
             on_card=self.assist_card_action, listed=self._assist_listed)
@@ -380,6 +385,17 @@ class AssistWiring:
         run = self.assist_run
         if run is not None:
             run.cancel()
+
+    def assist_new_chat_pressed(self) -> None:
+        """The **New chat** button: with changes still waiting, ask first (a new chat drops
+        their cards, and nothing of them was applied)."""
+        waiting = len(self.assist_pane.waiting())
+        if waiting:
+            from engine.tools.editor import dialogs
+            text = NEW_CHAT_ONE if waiting == 1 else NEW_CHAT_MANY.format(n=waiting)
+            if dialogs.ask(self.root, text, NEW_CHAT_BUTTONS, escape=1, default=1) != 0:
+                return
+        self.assist_new_chat()
 
     def assist_new_chat(self) -> None:
         """New chat: a running request stops; the transcript and the token count start

@@ -62,6 +62,12 @@ the check found. Nothing changes until you press **Apply**. Apply puts the chang
 script files, unsaved, as one undo step per file; saving stays yours. If the file changed
 since the assistant wrote the change, Apply refuses and offers **Ask again**.
 
+While any change is waiting, a bar above the box you type in counts them. **Review** scrolls
+to the oldest one; press it again for the next. **Apply all** applies them oldest first and
+stops at one whose file changed, so you can see why. An applied card folds down to its title,
+with **Show** and **Undo**. If you scroll up to read, the chat stays where you are while the
+answer goes on. **New chat** asks first when changes are still waiting.
+
 A change that adds or changes Python code (a `$` line, `define`, `default`, a condition)
 shows a warning. Its check runs without the game's code, which runs only after you apply.
 

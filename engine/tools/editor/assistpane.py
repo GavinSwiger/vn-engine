@@ -24,12 +24,20 @@ diff lines come from the tool layer's plan (``edits.Proposal``), never from mode
     │ [Apply] [Show] [Discard]               │
     └────────────────────────────────────────┘
     ↑ 14,210 (11,800 cached) ↓ 912
+    3 changes waiting        [Review] [Apply all]
     [Ask about your game…              ] [Send]
     This chat: 14,210 tokens
 
 ``AssistPane`` only draws and calls back (``assistwiring.AssistWiring`` owns what Send,
 Stop and the cards do). ``Card`` is one proposal's card; its Apply, Undo and Ask again
 buttons call the window's hooks (``AssistWiring.assist_apply`` and so on).
+
+2026-11-07 (cards were hard to find "way up in the chat"): the waiting bar above the input
+counts the open cards while any is open. **Review** scrolls to the oldest and, pressed
+again, to the next; **Apply all** applies them oldest first through the same hook as each
+card's Apply, stopping at one that can't apply (shown). An applied card folds to its title,
+status and buttons. The transcript follows new text only while it is scrolled to the end,
+so reading a card up the chat isn't pulled away by the answer still streaming.
 
 Imports ``tkinter``, its own package and ``tools.assistant`` (a Tk module: the import-rule
 exception).
@@ -89,6 +97,17 @@ STALE = "This file changed after the assistant wrote this change, so nothing was
 ASK_AGAIN_TEXT = "The file changed. Read it again and propose the change again."
 UNDONE = "Undone."
 UNDO_REFUSED = "A file changed since, so Undo here can't run. Use Ctrl+Z in the editor."
+# The waiting bar (2026-11-07).
+WAITING_ONE = "1 change waiting"
+WAITING = "{n} changes waiting"
+REVIEW = "Review"
+TIP_REVIEW = "Scroll to the next change waiting for you"
+APPLY_ALL = "Apply all"
+FLASH_MS = 1500                         # a reviewed card's border stays lit this long
+AT_END = 0.999                          # the transcript counts as scrolled to the end
+SCROLL_EVENTS = ("<MouseWheel>", "<Button-4>", "<Button-5>", "<Prior>", "<Next>", "<Home>",
+                 "<End>", "<Control-Home>", "<Control-End>", "<Up>", "<Down>",
+                 "<ButtonRelease-1>")
 
 # --- Look (px at 100 %) ------------------------------------------------------------------------
 
@@ -179,14 +198,15 @@ class Card:
     """One proposal's card in the transcript (§6.1, §6.3). ``frame`` is embedded in the
     transcript. ``buttons``: Apply, Show, Discard, Undo, Ask again (Undo shows once
     applied, Ask again once stale); ``status`` is §6.3's line ("Applied…", the stale text,
-    "Undone.", Undo's refusal); ``state`` is "open", "applied", "stale" or "discarded";
+    "Undone.", Undo's refusal); ``state`` is "open", "applied", "stale" or "discarded"
+    (setting it folds an applied card's ``details`` and updates the pane's waiting bar);
     ``tokens`` are the F46 map-undo tokens ``(ref, OpenFile.changes)`` right after Apply
     (None once Undo can't run) and ``created`` the files Apply created."""
 
     def __init__(self, pane: "AssistPane", parent: tk.Misc, proposal: Proposal) -> None:
         self.pane = pane
         self.proposal = proposal
-        self.state = "open"
+        self._state = "open"
         self.tokens: tuple[tuple[str, int], ...] | None = None
         self.created: tuple[str, ...] = ()
         px = pane.px
@@ -202,18 +222,21 @@ class Card:
         self.title_label = ttk.Label(self.body, text=self.title, style="CardTitle.TLabel",
                                      justify="left")
         self.title_label.pack(anchor="w", fill="x")
+        # The files, check texts and code notice: folded away once applied.
+        self.details = ttk.Frame(self.body, style="Card.TFrame")
+        self.details.pack(anchor="w", fill="x")
         self.files: list[CardFile] = [CardFile(self, f) for f in proposal.files]
         lines = check_lines(proposal)
         self.check_texts = [line for line in lines if line != CODE_NOTICE]
         self.check_labels = []
         for index, line in enumerate(self.check_texts):
-            label = ttk.Label(self.body, text=line, justify="left",
+            label = ttk.Label(self.details, text=line, justify="left",
                               style="Card.TLabel" if index == 0 else "CardHint.TLabel")
             label.pack(anchor="w", fill="x", pady=(px(6) if index == 0 else 0, 0))
             self.check_labels.append(label)
         self.notice: ttk.Label | None = None
         if proposal.code:                           # §6.3's code notice, above the buttons
-            self.notice = ttk.Label(self.body, text=CODE_NOTICE, style="CardNotice.TLabel",
+            self.notice = ttk.Label(self.details, text=CODE_NOTICE, style="CardNotice.TLabel",
                                     justify="left", padding=(px(6), px(4)))
             self.notice.pack(anchor="w", fill="x", pady=(px(6), 0))
         self.status = ttk.Label(self.body, text="", style="Card.TLabel", justify="left")
@@ -240,6 +263,32 @@ class Card:
             widget.bind("<Control-Return>", lambda _e: (pane.on_card("apply", self), "break")[1])
             widget.bind("<Control-KP_Enter>",
                         lambda _e: (pane.on_card("apply", self), "break")[1])
+
+    @property
+    def state(self) -> str:
+        return self._state
+
+    @state.setter
+    def state(self, value: str) -> None:
+        self._state = value
+        folded = value == "applied"
+        if folded and self.details.winfo_manager():
+            self.details.pack_forget()
+        elif not folded and value != "discarded" and not self.details.winfo_manager():
+            self.details.pack(anchor="w", fill="x", after=self.title_label)
+        self.pane.cards_changed()
+
+    def flash(self) -> None:
+        """Light the border for ``FLASH_MS`` (Review's "here it is")."""
+        frame = self.frame
+        frame.configure(highlightbackground=THEME["focusBorder"], highlightthickness=2)
+
+        def back() -> None:
+            try:
+                frame.configure(highlightbackground=THEME["border"], highlightthickness=1)
+            except tk.TclError:                         # the card went (New chat)
+                pass
+        frame.after(FLASH_MS, back)
 
     def widgets(self) -> list[tk.Misc]:
         found: list[tk.Misc] = [self.frame]
@@ -278,8 +327,8 @@ class Card:
 
     def discard(self) -> None:
         """**Discard**: the card collapses to "Discarded: {title}" (§6.3)."""
-        self.state = "discarded"
         self.body.pack_forget()
+        self.state = "discarded"
         self.discarded_label.pack(anchor="w", fill="x")
 
     def texts(self) -> list[str]:
@@ -287,14 +336,15 @@ class Card:
         if self.state == "discarded":
             return [str(self.discarded_label.cget("text"))]
         out = [self.title]
-        for file in self.files:
-            out.append(file.heading)
-            out += file.shown_rows()
-            if file.more is not None and file.more.winfo_manager():
-                out.append(str(file.more.cget("text")))
-        out += self.check_texts
-        if self.notice is not None:
-            out.append(CODE_NOTICE)
+        if self.details.winfo_manager():            # not folded (applied)
+            for file in self.files:
+                out.append(file.heading)
+                out += file.shown_rows()
+                if file.more is not None and file.more.winfo_manager():
+                    out.append(str(file.more.cget("text")))
+            out += self.check_texts
+            if self.notice is not None:
+                out.append(CODE_NOTICE)
         if self.status.winfo_manager():
             out.append(str(self.status.cget("text")))
         out += [str(b.cget("text")) for b in self.buttons.values() if b.winfo_manager()]
@@ -312,10 +362,10 @@ class CardFile:
         self.rows: tuple[str, ...] = tuple(file.diff)
         self.open = len(self.rows) <= CARD_LINES
         self.heading = file_heading(file)
-        self.label = ttk.Label(card.body, text=self.heading, style="CardHint.TLabel")
+        self.label = ttk.Label(card.details, text=self.heading, style="CardHint.TLabel")
         self.label.pack(anchor="w", pady=(px(6), px(2)))
         font = pane.fonts["codeSmall"]
-        self.text = tk.Text(card.body, height=1, width=40, wrap="none", font=font,
+        self.text = tk.Text(card.details, height=1, width=40, wrap="none", font=font,
                             background=THEME["editor.background"],
                             foreground=THEME["muted"], borderwidth=0, highlightthickness=0,
                             relief="flat", padx=px(6), pady=px(4), cursor="arrow",
@@ -328,7 +378,7 @@ class CardFile:
         self.text.pack(anchor="w", fill="x")
         self.more: ttk.Button | None = None
         if not self.open:
-            self.more = ttk.Button(card.body, text=SHOW_ALL.format(n=len(self.rows)),
+            self.more = ttk.Button(card.details, text=SHOW_ALL.format(n=len(self.rows)),
                                    style="Card.Ghost.TButton", command=self.unfold)
             self.more.pack(anchor="w")
         self._fill()
@@ -365,7 +415,8 @@ class CardFile:
 class AssistPane:
     """The pane's widgets on ``parent``: ``frame``, the header (``new_chat_button``,
     ``close_button``), ``model_label`` with ``settings_button``, the ``empty`` state, the
-    ``transcript``, ``status_label``, the ``input`` box with ``send_button``, and the
+    ``transcript``, the waiting ``bar`` (``bar_label``, ``review_button``,
+    ``apply_all_button``), ``status_label``, the ``input`` box with ``send_button``, and the
     ``footer``. Callbacks: ``on_send()``, ``on_stop()``, ``on_new_chat()``, ``on_close()``,
     ``on_settings()``, ``on_connect()``, ``on_link(ref, line)``, ``on_card(action, card)``;
     ``listed()`` gives the script refs a ``file:line`` may link to."""
@@ -384,6 +435,7 @@ class AssistPane:
         self.listed = listed
         self.running = False
         self.cards: list[Card] = []
+        self._reviewed = -1                 # the index of the card Review showed last
         self._links: dict[str, tuple[str, int]] = {}
         self._link_count = 0
         self._placeholder = False
@@ -443,8 +495,10 @@ class AssistPane:
                                   inactiveselectbackground=THEME["editor.inactiveSelection"],
                                   insertwidth=0, state="disabled", width=30, height=10)
         self.transcript.grid(row=0, column=0, sticky="nsew")
-        scroll = ttk.Scrollbar(self.chat, orient="vertical", command=self.transcript.yview,
+        self._follow = True
+        scroll = ttk.Scrollbar(self.chat, orient="vertical", command=self._scrollbar,
                                style="Side.Vertical.TScrollbar")
+        self._watch_scrolling(self.transcript)
         scroll.grid(row=0, column=1, sticky="ns")
         self.transcript.configure(yscrollcommand=scroll.set)
         t = self.transcript
@@ -460,12 +514,30 @@ class AssistPane:
         t.tag_bind(T_LINK, "<Leave>", lambda _e: t.configure(cursor="arrow"))
         t.tag_bind(T_LINK, "<Button-1>", self._link_click)
         t.bind("<Configure>", self._fit, add="+")
+        # The waiting bar: shown while a card is open, so no change is lost up the chat.
+        raised = THEME["card.background"]
+        self.bar = tk.Frame(self.frame, background=raised, highlightthickness=1,
+                            highlightbackground=THEME["border"], padx=px(CARD_PAD),
+                            pady=px(6))
+        self.bar.columnconfigure(0, weight=1)
+        self.bar_label = ttk.Label(self.bar, text="", style="CardTitle.TLabel")
+        self.bar_label.grid(row=0, column=0, sticky="w")
+        self.review_button = ttk.Button(self.bar, text=REVIEW, command=self.review,
+                                        style="Secondary.TButton")
+        self.review_button.grid(row=0, column=1, padx=(px(8), 0))
+        Tooltip(self.review_button, TIP_REVIEW, fonts.get("small"))
+        self.apply_all_button = ttk.Button(self.bar, text=APPLY_ALL, command=self.apply_all,
+                                           style="TButton")
+        self.apply_all_button.grid(row=0, column=2, padx=(px(8), 0))
+        for button in (self.review_button, self.apply_all_button):
+            for key in ("<Return>", "<KP_Enter>"):
+                button.bind(key, lambda _e, b=button: (b.invoke(), "break")[1])
         # Status ("Working… (step n)", "Waiting…"), the input and the footer.
         self.status_label = ttk.Label(self.frame, text="", style="Assist.Hint.TLabel",
                                       padding=(px(INSET), px(2)))
-        self.status_label.grid(row=3, column=0, sticky="ew")
+        self.status_label.grid(row=4, column=0, sticky="ew")
         row = ttk.Frame(self.frame, style="Side.TFrame", padding=(px(INSET), px(4)))
-        row.grid(row=4, column=0, sticky="ew")
+        row.grid(row=5, column=0, sticky="ew")
         row.columnconfigure(0, weight=1)
         self.input = tk.Text(row, height=INPUT_LINES, width=20, wrap="word",
                              font=fonts["body"], background=THEME["input.background"],
@@ -492,7 +564,7 @@ class AssistPane:
             widget.bind("<Escape>", lambda _e: (on_stop(), "break")[1])
         self.footer = ttk.Label(self.frame, text=chat_texts.chat_total_text(0),
                                 style="Assist.Hint.TLabel", padding=(px(INSET), 0, 0, px(6)))
-        self.footer.grid(row=5, column=0, sticky="ew")
+        self.footer.grid(row=6, column=0, sticky="ew")
         self._show_placeholder()
         self.show_empty(True)
 
@@ -632,8 +704,37 @@ class AssistPane:
         t.insert("end-1c", text, tags)
         t.configure(state="disabled")
 
-    def _scroll(self) -> None:
-        self.transcript.see("end")
+    # Following: new text scrolls the transcript to its end only while the author left it
+    # there. Only the author's own scrolling (wheel, scroll bar, keys, Review) changes that,
+    # read once Tk has moved the view; a write never does (its layout may lag).
+
+    def _at_end(self) -> bool:
+        return self._follow
+
+    def _scrolled(self, _event: object = None) -> None:
+        """The author scrolled: follow again only if the view is now at the end."""
+        def read() -> None:
+            try:
+                self._follow = float(self.transcript.yview()[1]) >= AT_END
+            except (tk.TclError, IndexError, ValueError):
+                self._follow = True
+        try:
+            self.transcript.after_idle(read)
+        except tk.TclError:
+            pass
+
+    def _scrollbar(self, *args: object) -> None:
+        self.transcript.yview(*args)
+        self._scrolled()
+
+    def _watch_scrolling(self, widget: tk.Misc) -> None:
+        for sequence in SCROLL_EVENTS:
+            widget.bind(sequence, self._scrolled, add="+")
+
+    def _scroll(self, follow: bool = True) -> None:
+        """Show the end, when ``follow`` (the author left the view at the end)."""
+        if follow:
+            self.transcript.see("end")
 
     def _start_block(self) -> None:
         """A new block starts on its own line."""
@@ -661,6 +762,7 @@ class AssistPane:
         self._answering = True
         self._partial = ""
         self._fence = False
+        self._follow = True                         # a new request: follow its answer
         self._scroll()
 
     def set_sent(self, text: str) -> None:
@@ -684,6 +786,7 @@ class AssistPane:
         longer than ``PARTIAL_MAX`` without a line break is committed in pieces."""
         if not self._answering:
             return
+        follow = self._at_end()
         t = self.transcript
         raw = (self._partial + delta).replace("\r\n", "\n")
         *lines, tail = raw.split("\n")
@@ -702,7 +805,7 @@ class AssistPane:
         self._insert(self._segments(tail, newline=False, final=False) if tail else [])
         self._partial_shown = bool(tail)
         t.configure(state="disabled")
-        self._scroll()
+        self._scroll(follow)
 
     def _segments(self, line: str, *, newline: bool, final: bool = True,
                   soft: bool = False) -> list[tuple[str, tuple[str, ...]]]:
@@ -756,27 +859,96 @@ class AssistPane:
         t.configure(state="disabled")
 
     def activity(self, text: str, failed: bool = False) -> None:
+        follow = self._at_end()
         self._start_block()
         self._write("· " + one_line(text, 300) + "\n", T_META)
-        self._scroll()
+        self._scroll(follow)
 
     def add_card(self, proposal: Proposal) -> Card:
+        follow = self._at_end()
         self._start_block()
         t = self.transcript
         card = Card(self, t, proposal)
         self.cards.append(card)
+        for widget in card.widgets():               # the wheel over a card scrolls too
+            self._watch_scrolling(widget)
         width = t.winfo_width()
         card.fit((width if width > 1 else self.px(280)) - 2 * self.px(INSET))
         t.configure(state="normal")
         t.window_create("end-1c", window=card.frame, padx=0, pady=self.px(4))
         t.insert("end-1c", "\n")
         t.configure(state="disabled")
-        self._scroll()
+        self._scroll(follow)
+        self.cards_changed()
         return card
+
+    # --- The waiting bar (2026-11-07) ----------------------------------------------------------
+
+    def waiting(self) -> list[Card]:
+        """The open cards, oldest first."""
+        return [card for card in self.cards if card.state == "open"]
+
+    def cards_changed(self) -> None:
+        """A card came, went or changed state: the bar shows the open count, or hides."""
+        count = len(self.waiting())
+        if not count:
+            self.bar.grid_remove()
+            return
+        self.bar_label.configure(text=WAITING_ONE if count == 1
+                                 else WAITING.format(n=count))
+        self.apply_all_button.configure(text=APPLY if count == 1 else APPLY_ALL)
+        if not self.bar.winfo_manager():
+            self.bar.grid(row=3, column=0, sticky="ew", padx=self.px(INSET),
+                          pady=(self.px(4), 0))
+
+    def show_card(self, card: Card) -> None:
+        """Scroll ``card`` to the top of the transcript, light it, and focus its first
+        button."""
+        t = self.transcript
+        try:
+            t.update_idletasks()
+            t.yview(t.index(str(card.frame)))
+        except tk.TclError:
+            return
+        self._scrolled()                            # stays there while text streams in
+        card.flash()
+        for action in ("apply", "ask_again", "show"):
+            button = card.buttons[action]
+            if button.winfo_manager():
+                button.focus_set()
+                break
+
+    def review(self) -> None:
+        """**Review**: the oldest open card, then (pressed again) the next one, round."""
+        waiting = self.waiting()
+        if not waiting:
+            return
+        later = [card for card in waiting if self.cards.index(card) > self._reviewed]
+        card = (later or waiting)[0]
+        self._reviewed = self.cards.index(card)
+        self.show_card(card)
+
+    def apply_all(self) -> None:
+        """**Apply all**: each open card's Apply, oldest first, through the same hook as its
+        own button. One that doesn't apply (its file changed: Stale) stops the rest and is
+        shown, its card saying why."""
+        for card in self.waiting():
+            self.on_card("apply", card)
+            if card.state != "applied":
+                self.show_card(card)
+                break
+
+    def bar_texts(self) -> list[str]:
+        """The bar as shown (tests read it); empty while hidden."""
+        if not self.bar.winfo_manager():
+            return []
+        return [str(w.cget("text")) for w in (self.bar_label, self.review_button,
+                                              self.apply_all_button)]
 
     def notice(self, text: str, *, settings: bool = False) -> None:
         """A §6.6 message in the transcript, with [Open settings] when it helps."""
         self.show_empty(False)
+        follow = self._at_end()
         self._start_block()
         self._write(one_line(text, 600) + "\n", T_ERROR)
         if settings:
@@ -786,10 +958,11 @@ class AssistPane:
             self.transcript.window_create("end-1c", window=button, pady=self.px(2))
             self.transcript.insert("end-1c", "\n")
             self.transcript.configure(state="disabled")
-        self._scroll()
+        self._scroll(follow)
 
     def finish(self, *, stopped: bool, usage: str) -> None:
         """The answer's end: "(stopped)" when stopped, then its usage line."""
+        follow = self._at_end()
         self._start_block()
         t = self.transcript
         t.configure(state="normal")
@@ -799,7 +972,7 @@ class AssistPane:
         if self._answering:
             t.mark_unset("sent_start", "sent_end", "partial")
         self._answering = False
-        self._scroll()
+        self._scroll(follow)
 
     def clear(self) -> None:
         """New chat: an empty transcript."""
@@ -807,6 +980,9 @@ class AssistPane:
         for card in self.cards:
             card.frame.destroy()
         self.cards.clear()
+        self._reviewed = -1
+        self._follow = True
+        self.cards_changed()
         t.configure(state="normal")
         t.delete("1.0", "end")
         if self._answering:
@@ -848,9 +1024,9 @@ def model_line(name: str, model: str) -> str:
     return f"{name} · {model}" if model else name
 
 
-__all__ = ["APPLIED", "APPLIED_MANY", "APPLY", "ASK_AGAIN", "ASK_AGAIN_TEXT", "ASSISTANT",
-           "AssistPane", "CARD_LINES", "Card", "CardFile", "DISCARD", "DISCARDED", "EMPTY_MCP",
-           "EMPTY_TEXT", "HEADING", "NEW_CHAT", "OPEN_SETTINGS", "PLACEHOLDER", "SEND", "SET_UP",
-           "SHOW", "SHOW_ALL", "STALE", "STOP", "TITLE_MAX", "UNDO", "UNDONE", "UNDO_REFUSED",
-           "YOU", "card_title", "file_heading", "find_links", "first_line", "model_line",
+__all__ = ["APPLIED", "APPLIED_MANY", "APPLY", "APPLY_ALL", "ASK_AGAIN", "ASK_AGAIN_TEXT",
+           "ASSISTANT", "AssistPane", "CARD_LINES", "Card", "CardFile", "DISCARD", "DISCARDED",
+           "EMPTY_MCP", "EMPTY_TEXT", "HEADING", "NEW_CHAT", "OPEN_SETTINGS", "PLACEHOLDER",
+           "REVIEW", "SEND", "SET_UP", "SHOW", "SHOW_ALL", "STALE", "STOP", "TITLE_MAX", "UNDO",
+           "UNDONE", "UNDO_REFUSED", "WAITING", "WAITING_ONE", "YOU", "card_title", "file_heading", "find_links", "first_line", "model_line",
            "new_text", "shown_text"]
