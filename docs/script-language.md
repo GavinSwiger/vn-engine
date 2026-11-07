@@ -191,6 +191,12 @@ label lantern_stall:
 `call` visits a label and comes back to the next line when it reaches `return` (or its
 last line). A `return` with no `call` ends the story.
 
+Scenes never run on into the next one. When a scene's lines run out it acts as `return`,
+so a scene the story reached by `jump` or a choice ends the game there, even when another
+scene is written right below it. End each scene with a `jump` to the next one, a `menu`
+whose choices jump, or an `ending`. The check warns (W321) when a scene runs out above a
+scene nothing leads to.
+
 ### Dialogue and narration
 **(proposed, F02)**
 
@@ -538,6 +544,8 @@ file and line:
 | `{shake} can't be used in a choice, because choices are shown without text effects. Choices can use {b}, {i}, {color}, and {var}.` (`{wave}` and `{glitch}` the same) | Remove the effect. |
 | `there is no tag "colour". Did you mean "color"?` (every tag mistake of [When a tag is wrong](#when-a-tag-is-wrong)) | Fix the tag. |
 | `{var=met_daichi} shows a variable that no default or define sets, so the story stops if this line runs before a $ line sets it. Add default met_daichi = "" at the top level.` (warning) | Add the `default`. |
+| `this line reads met_daichi, but no default, define or $ line sets it, so the story stops when the line runs. …` (warning W322) | Add `default met_daichi = False` at the top level, or fix the spelling. |
+| `renpy belongs to another engine and doesn't exist here, …` (warning W322) | Use this engine's statements (for a pause, `pause`). |
 | `this line of text ends with :, which only menu choices do. Remove the :, or put the choice in a menu: block.` | A choice outside a menu: put it in one. |
 | `voice goes directly above a line, not above a menu. Put a voice inside each branch.` (warning) | Put the `voice` above the question, or inside each choice. |
 | `this choice needs 2 lines at text size 28. Choices are easiest to read on one line, about 50 characters.` (warning, dev runs) | Shorten the choice. |

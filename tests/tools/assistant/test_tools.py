@@ -186,16 +186,16 @@ def test_ac12_run_check_problems_lint_failures_and_arming(tmp_path):
     clean = box.call("run_check", {}).text.split("\n")
     assert clean[0] == "Checked: no problems."
     assert "Not used or not reached (lint):" in clean        # lint runs on a story that loads
-    assert "W237 Scene: side (script/ch2.vns line 12)" in clean
+    assert "W237 Scene: side (script/ch2.vns line 13)" in clean
     assert "W241 Variable: trust (script/main.vns line 3)" in clean
     ch2 = game / "script" / "ch2.vns"
     ch2.write_text(ch2.read_text(encoding="utf-8").replace("jump river", "jump rivr"),
                    encoding="utf-8")
     real = box.call("run_check", {}).text.split("\n")
-    assert real[0] == "Checked: 1 error, 0 warnings."
+    assert real[0] == "Checked: 1 error, 1 warning."         # W321: bridge runs out above river
     assert real[1] == ('error E43 script/ch2.vns line 4 (load): there is no label named '
                        '"rivr". Did you mean "river"?')
-    assert box.call("run_check", {}).sent.problems == 1
+    assert box.call("run_check", {}).sent.problems == 2
     # A timeout or a crash gives 01 §4.4's text.
     timeout = ToolBox(disk(game, FakeRunner(state=CheckState.TIMEOUT)), MODE_MCP)
     assert timeout.call("run_check", {}).text == CHECK_DIDNT_FINISH.format(

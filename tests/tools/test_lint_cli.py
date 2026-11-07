@@ -75,7 +75,7 @@ def test_ac_f41_10_text_output(tmp_path, monkeypatch):
     assert lines[0] == ("config.toml:3: warning: unknown key [game] titel — did you mean "
                         '"title"?')
     assert lines[1] == "script/ch2.vns:1: info TODO: TODO tidy"
-    assert lines[2].startswith('script/ch2.vns:13: warning W237: nothing leads to label "side"')
+    assert lines[2].startswith('script/ch2.vns:14: warning W237: nothing leads to label "side"')
     assert ("images/bg/photo.jpg: warning W239: picture \"bg photo\" isn't shown anywhere in "
             "the story.") in lines
     assert lines[-1] == "0 errors, 6 warnings, 1 note."

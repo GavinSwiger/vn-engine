@@ -9,5 +9,6 @@ label bridge:
     "The bridge."
 label river:
     "The river."
+    return
 label side:
     "Unreached."

@@ -115,13 +115,14 @@ label start:
 label end:
     scene bg room
     "End."
+    return
 label old:
     "Old."
 """
 CONFIG = '[game]\ntitle = "My Game"\n\n[stage.positions]\nfar = 100\nnear = 300\n'
 # (code, kind, name, file, line), in lint order: code, file, line, name.
 FOUND = [
-    ("W237", "unreached", "old", MAIN, 24),
+    ("W237", "unreached", "old", MAIN, 25),
     ("W238", "unused_character", "kenji", MAIN, 2),
     ("W239", "unused_picture", "bg photo", "images/bg/photo.jpg", None),
     ("W239", "unused_picture", "bg dawn", MAIN, 8),
@@ -189,7 +190,7 @@ def test_ac_f41_01_lint_items_and_none_with_errors(tmp_path, monkeypatch):
     code, text = _lint(monkeypatch, _game(tmp_path, "strict"), as_json=False, strict=True)
     lines = text.decode("utf-8").splitlines()
     assert code == 1 and lines[0].startswith(
-        'script/main.vns:24: warning W237: nothing leads to label "old"')
+        'script/main.vns:25: warning W237: nothing leads to label "old"')
     assert lines[2] == ('images/bg/photo.jpg: warning W239: picture "bg photo" isn\'t shown '
                         'anywhere in the story.')
     assert lines[-1] == "0 errors, 10 warnings, 0 notes."

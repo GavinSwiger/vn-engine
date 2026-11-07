@@ -109,7 +109,7 @@ def test_ac_f45_07_names_and_graph(tmp_path):
     assert names["label"] == (
         NameEntry("start", "script/main.vns", 4), NameEntry("club", "script/ch2.vns", 1),
         NameEntry("bridge", "script/ch2.vns", 8), NameEntry("river", "script/ch2.vns", 10),
-        NameEntry("side", "script/ch2.vns", 12))
+        NameEntry("side", "script/ch2.vns", 13))
     # images/bg/sky.gif isn't an image the engine shows (IMAGE_SUFFIXES has no .gif), and
     # ``black`` is built in (SR-F04-05): the engine's own index, as F04 builds it.
     assert {e.name for e in names["image"]} == {"hana happy", "bg room", "bg photo", "black"}

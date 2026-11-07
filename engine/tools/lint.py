@@ -126,8 +126,11 @@ def reached(links: Iterable[LabelLink], starts: Iterable[str]) -> frozenset[str]
 
 
 def starts_of(program: Program) -> tuple[str, ...]:
-    """``start``, then each scene replay's label (decision 7), each once."""
-    return tuple(dict.fromkeys((START, *(replay.label for replay in program.replays))))
+    """``start``, then each scene replay's label (decision 7), each route's start label, and
+    each item's ``use`` scene (the player opens those from a menu; 2026-11-07), each once."""
+    return tuple(dict.fromkeys((START, *(replay.label for replay in program.replays),
+                                *(route.name for route in program.routes),
+                                *(entry.use for entry in program.codex if entry.use))))
 
 
 def _names(uses: Mapping[str, Iterable[object]], *kinds: str) -> set[str]:

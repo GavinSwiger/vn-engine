@@ -1085,7 +1085,9 @@ def test_ac_f21_39_codex_docs(tmp_path):
     story = ('define hana = Character("Hana")\ndefine daichi = Character("Daichi")\n'
              'define thought = Character("")\n\n' + code + "\nlabel start:\n    jump stall\n")
     result = load_story(write_game(tmp_path / "codex", story), LoadOptions(dev=True))
-    assert result.errors == () and result.warnings == (), (result.errors, result.warnings)
+    # The blocks are separate examples, so one may run out above the next (W321).
+    warnings = tuple(w for w in result.warnings if w.code != "W321")
+    assert result.errors == () and warnings == (), (result.errors, warnings)
     launch = run_launch(result.program, dev=True,
                         images=ImageSource.from_files(("images/items/red_lantern.png",)))
     assert launch.namespace is not None and launch.warnings == (), launch.warnings

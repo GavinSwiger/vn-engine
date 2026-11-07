@@ -5,3 +5,10 @@ label river:
 label lantern_stall:
     "The stall."
     return
+# What the minigame examples read (W322: a name nothing sets).
+default poem_words = ["moon", "lantern", "river"]
+default witness_lines = []
+default contradictions = []
+default chat_lines = []
+default contact_name = "Hana"
+default room_spots = []

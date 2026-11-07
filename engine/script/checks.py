@@ -59,7 +59,9 @@ They run once every file is read, on what parsing collected (§7.6.2), in this o
    W300–W303.
    6k. F64 round 2: ``[hotbar] items`` against the usable items (``hotbar.py``): W308.
    6l. First-game fix (2026-11-06): W320 for a remembered variable's name used without
-   ``persistent.`` (``remembered.py``).
+   ``persistent.`` (``remembered.py``); W321 for a scene that runs out above a scene
+   nothing leads to (``sceneend.py``); W322 for code reading a name nothing in the game
+   sets (``undeclared.py``).
 7. W04 (SEC-F02-08 (b), I-9): a label or define name mixing Latin with Greek or Cyrillic
    letters, at the place it is defined; the first ``SCRIPT_W04_LIMIT`` names, then one
    summary line.
@@ -153,7 +155,7 @@ from engine.core.errors import AssetRefError, EngineError
 from engine.core.minigame_types import REQUIRED, MinigameSig
 from engine.core.paths import DirListing, GamePaths
 from engine.script import (bindings, choicecheck, choicepresent, itemcounts, limits,
-                           meterranks, renamed, showmeter)
+                           meterranks, remembered, renamed, sceneend, showmeter, undeclared)
 from engine.script.achievements import (ACHIEVEMENTS_MAX, WHEN_MAX, WORD_ACHIEVEMENT,
                                         AchievementDecl)
 from engine.script.audio import AUDIO_FOLDER, PlayAudio, QueueMusic, audio_ref
@@ -1535,8 +1537,10 @@ def iter_checks(inp: CheckInput) -> Generator[None, None, CheckOutput]:
                                              inp.meter_config)
     out.warnings += _w317(inp)                                      # F65 round 3
     out.warnings += renamed.config_warnings(inp.meter_config)       # v1: W323
-    from engine.script import remembered                            # W320: plain names
-    out.warnings += remembered.check_story(inp.nodes, collected.define_defs,
+    out.warnings += remembered.check_story(inp.nodes, collected.define_defs,  # W320
+                                           collected.default_defs)
+    out.warnings += sceneend.check_story(inp.nodes, collected.targets)  # W321: runs out
+    out.warnings += undeclared.check_story(inp.nodes, collected.define_defs,  # W322
                                            collected.default_defs)
     yield
     if not inp.checks_skipped:

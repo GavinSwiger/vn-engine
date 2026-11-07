@@ -6884,9 +6884,9 @@ ac = "AC-F23-03"
 feature = "F23"
 code = "-"
 needs = "load"
-# pairs=nosuch gives what "if nosuch:" gives on that line (F12 3a's walk: nothing at load);
-# minigame names have their own namespace.
-each = [['S', 'minigame probe pairs=nosuch'], ['S', 'if nosuch:⏎[8]"A."'],
+# pairs=len("ab") gives what "if len("ab"):" gives on that line (nothing at load; a name
+# nothing sets is W322 in both); minigame names have their own namespace.
+each = [['S', 'minigame probe pairs=len("ab")'], ['S', 'if len("ab"):⏎[8]"A."'],
         ['T', 'label probe:⏎[4]return'], ['T', 'default probe = 0'],
         ['T', 'define probe = Character("P")']]
 edit = { "<x>" = '<y>' }

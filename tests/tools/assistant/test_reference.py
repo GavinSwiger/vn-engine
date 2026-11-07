@@ -42,7 +42,8 @@ def test_primer_is_01_7_3_verbatim_and_holds_the_needle():
     assert "`call` visits one and comes back" in mechanics and "`persistent.x`" in mechanics
     for tool in ("settings_reference", "propose_settings", "engine_docs", "run_check"):
         assert f"`{tool}`" in settings
-    assert len(PRIMER.split()) <= 320
+    assert "Scenes never run on into the next one" in mechanics     # first-game fix W321
+    assert len(PRIMER.split()) <= 340
     assert PRIMER.startswith(PRIMER_NEEDLE)
     assert build_reference().startswith(PRIMER + "\n")
 

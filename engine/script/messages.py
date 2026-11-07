@@ -3727,6 +3727,30 @@ def _w320(name: str = "knows_recipe",
     return f"{head} that nothing gives a value, so the story stops when this line reads it."
 
 
+def _w321(here: str = "day1", below: str = "day2") -> str:
+    """First-game fix (2026-11-06): scene ``here`` runs out and nothing leads to ``below``,
+    the scene under it (``sceneend.py``)."""
+    a, b = show_name(str(here)), show_name(str(below))
+    return (f"the story ends here: scene {a} runs out, and scenes never run on into the next "
+            f"one. Nothing leads to {b}, the scene below it. To go on, add jump {b} as the "
+            f"last line of {a}.")
+
+
+def _w322(name: str = "met_hana", suggestion: str | None = None) -> str:
+    """First-game fix (2026-11-06): code reads ``name``, which nothing in the game sets
+    (``undeclared.py``); ``suggestion`` a close default or define name."""
+    shown = show_name(str(name))
+    if shown == "renpy":
+        return ("renpy belongs to another engine and doesn't exist here, so the story stops "
+                "when this line runs. Use this engine's own statements instead (see the "
+                "language guide).")
+    head = (f"this line reads {shown}, but no default, define or $ line sets it, so the "
+            "story stops when the line runs. ")
+    if suggestion is not None:
+        return head + _did_you_mean(suggestion, name)
+    return head + f"Add default {shown} = False (or a number or text) at the top level."
+
+
 def _e338(name: str = "ture", suggestion: str | None = "true") -> str:
     text = f'until names endings, but there is no ending "{show_name(str(name))}".'
     if suggestion is not None:
@@ -5176,6 +5200,8 @@ TEMPLATES: dict[str, Callable[..., str]] = {
     "W220": _w220,
     "W317": _w317,                      # F65 round 3: [device.<look>] arrive_sound
     "W320": _w320,                      # first-game fix: remembered names (remembered.py)
+    "W321": _w321,                      # first-game fix: a scene runs out (sceneend.py)
+    "W322": _w322,                      # first-game fix: a name nothing sets (undeclared.py)
     "W323": _w323,                      # v1 name freeze: an old spelling (renamed.py)
     "W221": _w221,
     # F36 ending list & scene replay (01 §5.3): load E348, E350, E351, E352 (replay.py,
