@@ -3,13 +3,13 @@
 
 [game]
 title = "Example Visual Novel"
-kit = "romance"
 version = "0.1.0"
 # A release saves the players' games and persistent data in their own folder, named
 # after this id: without it a release runs but can't save. Lowercase letters, digits,
 # and "-", up to 40. Choose it once and never change it after you release. Test with
 # "python main.py --release".
 # id = "example-vn"   # set a unique id before you release
+kit = "romance"
 
 [window]
 # width = 1280

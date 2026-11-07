@@ -418,7 +418,6 @@
     "bg river"
    ],
    "sprites": [
-    "hana happy",
     "hana sad"
    ],
    "type": "PrefetchImages"

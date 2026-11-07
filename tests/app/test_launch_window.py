@@ -101,7 +101,7 @@ def test_header_lines_in_order(tmp_path, user_roots):
     assert [index for index, _ in found] == [0, 1, 2, 3, 4]
     assert pygame.version.ver in found[0][1]
     assert found[4][1] == ('Game: "Paper Lanterns" 0.1.0 | canvas 1280x720 | '
-                           'render: device resolution | cache 512 MB | fps cap 60')
+                           'render: device resolution | cache 256 MB | fps cap 60')
     assert lines[-1] == ("INFO", "app", "Clean shutdown (exit code 0)")
     assert not [line for line in lines if line[0] in ("WARNING", "ERROR")]
 

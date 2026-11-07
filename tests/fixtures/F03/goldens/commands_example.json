@@ -133,9 +133,11 @@
      "sprites": [
       "hana happy",
       "hana surprised",
+      "hana sad",
       "hana pout",
       "daichi smile",
-      "daichi"
+      "daichi grin",
+      "daichi sigh"
      ],
      "type": "PrefetchImages"
     },
@@ -280,20 +282,6 @@
      "type": "Say"
     },
     {
-     "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern"
-     ],
-     "sprites": [
-      "hana happy",
-      "hana surprised",
-      "hana pout",
-      "daichi smile",
-      "daichi"
-     ],
-     "type": "PrefetchImages"
-    },
-    {
      "on": false,
      "type": "NvlPage"
     },
@@ -317,21 +305,6 @@
      "speaker": null,
      "text": "The festival lanterns were already lit when I reached the river.",
      "type": "Say"
-    },
-    {
-     "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern",
-      "cg last_lantern_ashes"
-     ],
-     "sprites": [
-      "hana happy",
-      "hana surprised",
-      "hana pout",
-      "daichi smile",
-      "daichi"
-     ],
-     "type": "PrefetchImages"
     },
     {
      "stage": {
@@ -435,21 +408,6 @@
      "text": "You came! I didn't think you {b}would{/b}.",
      "type": "Say",
      "voice": "voice/hana_001.wav"
-    },
-    {
-     "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern"
-     ],
-     "sprites": [
-      "hana happy",
-      "hana surprised",
-      "hana sad",
-      "hana pout",
-      "daichi smile",
-      "daichi"
-     ],
-     "type": "PrefetchImages"
     },
     {
      "sid": "start/c24e1d128d68",
@@ -1216,16 +1174,16 @@
     },
     {
      "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern"
+      "bg bridge_night"
      ],
      "sprites": [
       "hana sad",
       "hana happy",
       "hana pout",
       "daichi smile",
-      "hana surprised",
-      "daichi"
+      "daichi grin",
+      "daichi sigh",
+      "hana surprised"
      ],
      "type": "PrefetchImages"
     },
@@ -1364,16 +1322,16 @@
     },
     {
      "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern"
+      "bg bridge_night"
      ],
      "sprites": [
       "hana pout",
       "hana happy",
       "hana sad",
       "daichi smile",
-      "hana surprised",
-      "daichi"
+      "daichi grin",
+      "daichi sigh",
+      "hana surprised"
      ],
      "type": "PrefetchImages"
     },
@@ -1991,15 +1949,15 @@
     },
     {
      "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern"
+      "bg bridge_night"
      ],
      "sprites": [
       "daichi smile",
       "hana pout",
+      "daichi grin",
+      "daichi sigh",
       "hana surprised",
       "hana happy",
-      "daichi",
       "hana sad"
      ],
      "type": "PrefetchImages"
@@ -2110,21 +2068,6 @@
      "type": "Say"
     },
     {
-     "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern",
-      "cg last_lantern_ashes",
-      "cg last_lantern"
-     ],
-     "sprites": [
-      "daichi smile",
-      "hana pout",
-      "hana happy",
-      "daichi"
-     ],
-     "type": "PrefetchImages"
-    },
-    {
      "stage": {
       "background": "bg bridge_night",
       "sprites": [
@@ -2190,16 +2133,16 @@
     },
     {
      "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern",
-      "cg last_lantern_ashes"
+      "bg bridge_night"
      ],
      "sprites": [
       "hana pout",
       "daichi grin",
       "daichi sigh",
+      "hana surprised",
       "hana happy",
-      "daichi smile"
+      "daichi smile",
+      "hana sad"
      ],
      "type": "PrefetchImages"
     },
@@ -4987,9 +4930,11 @@
      "sprites": [
       "hana happy",
       "hana surprised",
+      "hana sad",
       "hana pout",
       "daichi smile",
-      "daichi"
+      "daichi grin",
+      "daichi sigh"
      ],
      "type": "PrefetchImages"
     },
@@ -5134,20 +5079,6 @@
      "type": "Say"
     },
     {
-     "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern"
-     ],
-     "sprites": [
-      "hana happy",
-      "hana surprised",
-      "hana pout",
-      "daichi smile",
-      "daichi"
-     ],
-     "type": "PrefetchImages"
-    },
-    {
      "on": false,
      "type": "NvlPage"
     },
@@ -5171,21 +5102,6 @@
      "speaker": null,
      "text": "The festival lanterns were already lit when I reached the river.",
      "type": "Say"
-    },
-    {
-     "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern",
-      "cg last_lantern_ashes"
-     ],
-     "sprites": [
-      "hana happy",
-      "hana surprised",
-      "hana pout",
-      "daichi smile",
-      "daichi"
-     ],
-     "type": "PrefetchImages"
     },
     {
      "stage": {
@@ -5289,21 +5205,6 @@
      "text": "You came! I didn't think you {b}would{/b}.",
      "type": "Say",
      "voice": "voice/hana_001.wav"
-    },
-    {
-     "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern"
-     ],
-     "sprites": [
-      "hana happy",
-      "hana surprised",
-      "hana sad",
-      "hana pout",
-      "daichi smile",
-      "daichi"
-     ],
-     "type": "PrefetchImages"
     },
     {
      "sid": "start/c24e1d128d68",
@@ -6070,16 +5971,16 @@
     },
     {
      "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern"
+      "bg bridge_night"
      ],
      "sprites": [
       "hana sad",
       "hana happy",
       "hana pout",
       "daichi smile",
-      "hana surprised",
-      "daichi"
+      "daichi grin",
+      "daichi sigh",
+      "hana surprised"
      ],
      "type": "PrefetchImages"
     },
@@ -6256,16 +6157,16 @@
     },
     {
      "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern"
+      "bg bridge_night"
      ],
      "sprites": [
       "hana pout",
       "hana happy",
       "hana sad",
       "daichi smile",
-      "hana surprised",
-      "daichi"
+      "daichi grin",
+      "daichi sigh",
+      "hana surprised"
      ],
      "type": "PrefetchImages"
     },
@@ -6839,15 +6740,15 @@
     },
     {
      "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern"
+      "bg bridge_night"
      ],
      "sprites": [
       "daichi smile",
       "hana pout",
+      "daichi grin",
+      "daichi sigh",
       "hana surprised",
       "hana happy",
-      "daichi",
       "hana sad"
      ],
      "type": "PrefetchImages"
@@ -6958,21 +6859,6 @@
      "type": "Say"
     },
     {
-     "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern",
-      "cg last_lantern_ashes",
-      "cg last_lantern"
-     ],
-     "sprites": [
-      "daichi smile",
-      "hana pout",
-      "hana happy",
-      "daichi"
-     ],
-     "type": "PrefetchImages"
-    },
-    {
      "stage": {
       "background": "bg bridge_night",
       "sprites": [
@@ -7038,16 +6924,16 @@
     },
     {
      "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern",
-      "cg last_lantern_ashes"
+      "bg bridge_night"
      ],
      "sprites": [
       "hana pout",
       "daichi grin",
       "daichi sigh",
+      "hana surprised",
       "hana happy",
-      "daichi smile"
+      "daichi smile",
+      "hana sad"
      ],
      "type": "PrefetchImages"
     },
@@ -9449,9 +9335,11 @@
      "sprites": [
       "hana happy",
       "hana surprised",
+      "hana sad",
       "hana pout",
       "daichi smile",
-      "daichi"
+      "daichi grin",
+      "daichi sigh"
      ],
      "type": "PrefetchImages"
     },
@@ -9596,20 +9484,6 @@
      "type": "Say"
     },
     {
-     "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern"
-     ],
-     "sprites": [
-      "hana happy",
-      "hana surprised",
-      "hana pout",
-      "daichi smile",
-      "daichi"
-     ],
-     "type": "PrefetchImages"
-    },
-    {
      "on": false,
      "type": "NvlPage"
     },
@@ -9633,21 +9507,6 @@
      "speaker": null,
      "text": "The festival lanterns were already lit when I reached the river.",
      "type": "Say"
-    },
-    {
-     "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern",
-      "cg last_lantern_ashes"
-     ],
-     "sprites": [
-      "hana happy",
-      "hana surprised",
-      "hana pout",
-      "daichi smile",
-      "daichi"
-     ],
-     "type": "PrefetchImages"
     },
     {
      "stage": {
@@ -9751,21 +9610,6 @@
      "text": "You came! I didn't think you {b}would{/b}.",
      "type": "Say",
      "voice": "voice/hana_001.wav"
-    },
-    {
-     "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern"
-     ],
-     "sprites": [
-      "hana happy",
-      "hana surprised",
-      "hana sad",
-      "hana pout",
-      "daichi smile",
-      "daichi"
-     ],
-     "type": "PrefetchImages"
     },
     {
      "sid": "start/c24e1d128d68",
@@ -10532,16 +10376,16 @@
     },
     {
      "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern"
+      "bg bridge_night"
      ],
      "sprites": [
       "hana sad",
       "hana happy",
       "hana pout",
       "daichi smile",
-      "hana surprised",
-      "daichi"
+      "daichi grin",
+      "daichi sigh",
+      "hana surprised"
      ],
      "type": "PrefetchImages"
     },
@@ -10718,16 +10562,16 @@
     },
     {
      "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern"
+      "bg bridge_night"
      ],
      "sprites": [
       "hana pout",
       "hana happy",
       "hana sad",
       "daichi smile",
-      "hana surprised",
-      "daichi"
+      "daichi grin",
+      "daichi sigh",
+      "hana surprised"
      ],
      "type": "PrefetchImages"
     },
@@ -11378,15 +11222,15 @@
     },
     {
      "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern"
+      "bg bridge_night"
      ],
      "sprites": [
       "daichi smile",
       "hana pout",
+      "daichi grin",
+      "daichi sigh",
       "hana surprised",
       "hana happy",
-      "daichi",
       "hana sad"
      ],
      "type": "PrefetchImages"
@@ -11497,21 +11341,6 @@
      "type": "Say"
     },
     {
-     "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern",
-      "cg last_lantern_ashes",
-      "cg last_lantern"
-     ],
-     "sprites": [
-      "daichi smile",
-      "hana pout",
-      "hana happy",
-      "daichi"
-     ],
-     "type": "PrefetchImages"
-    },
-    {
      "stage": {
       "background": "bg bridge_night",
       "sprites": [
@@ -11577,16 +11406,16 @@
     },
     {
      "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern",
-      "cg last_lantern_ashes"
+      "bg bridge_night"
      ],
      "sprites": [
       "hana pout",
       "daichi grin",
       "daichi sigh",
+      "hana surprised",
       "hana happy",
-      "daichi smile"
+      "daichi smile",
+      "hana sad"
      ],
      "type": "PrefetchImages"
     },
@@ -14376,9 +14205,11 @@
      "sprites": [
       "hana happy",
       "hana surprised",
+      "hana sad",
       "hana pout",
       "daichi smile",
-      "daichi"
+      "daichi grin",
+      "daichi sigh"
      ],
      "type": "PrefetchImages"
     },
@@ -14523,20 +14354,6 @@
      "type": "Say"
     },
     {
-     "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern"
-     ],
-     "sprites": [
-      "hana happy",
-      "hana surprised",
-      "hana pout",
-      "daichi smile",
-      "daichi"
-     ],
-     "type": "PrefetchImages"
-    },
-    {
      "on": false,
      "type": "NvlPage"
     },
@@ -14560,21 +14377,6 @@
      "speaker": null,
      "text": "The festival lanterns were already lit when I reached the river.",
      "type": "Say"
-    },
-    {
-     "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern",
-      "cg last_lantern_ashes"
-     ],
-     "sprites": [
-      "hana happy",
-      "hana surprised",
-      "hana pout",
-      "daichi smile",
-      "daichi"
-     ],
-     "type": "PrefetchImages"
     },
     {
      "stage": {
@@ -14678,21 +14480,6 @@
      "text": "You came! I didn't think you {b}would{/b}.",
      "type": "Say",
      "voice": "voice/hana_001.wav"
-    },
-    {
-     "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern"
-     ],
-     "sprites": [
-      "hana happy",
-      "hana surprised",
-      "hana sad",
-      "hana pout",
-      "daichi smile",
-      "daichi"
-     ],
-     "type": "PrefetchImages"
     },
     {
      "sid": "start/c24e1d128d68",
@@ -15459,16 +15246,16 @@
     },
     {
      "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern"
+      "bg bridge_night"
      ],
      "sprites": [
       "hana sad",
       "hana happy",
       "hana pout",
       "daichi smile",
-      "hana surprised",
-      "daichi"
+      "daichi grin",
+      "daichi sigh",
+      "hana surprised"
      ],
      "type": "PrefetchImages"
     },
@@ -15624,16 +15411,16 @@
     },
     {
      "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern"
+      "bg bridge_night"
      ],
      "sprites": [
       "hana pout",
       "hana happy",
       "hana sad",
       "daichi smile",
-      "hana surprised",
-      "daichi"
+      "daichi grin",
+      "daichi sigh",
+      "hana surprised"
      ],
      "type": "PrefetchImages"
     },
@@ -16185,15 +15972,15 @@
     },
     {
      "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern"
+      "bg bridge_night"
      ],
      "sprites": [
       "daichi smile",
       "hana pout",
+      "daichi grin",
+      "daichi sigh",
       "hana surprised",
       "hana happy",
-      "daichi",
       "hana sad"
      ],
      "type": "PrefetchImages"
@@ -16332,21 +16119,6 @@
      "type": "Say"
     },
     {
-     "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern",
-      "cg last_lantern_ashes",
-      "cg last_lantern"
-     ],
-     "sprites": [
-      "daichi smile",
-      "hana pout",
-      "hana happy",
-      "daichi"
-     ],
-     "type": "PrefetchImages"
-    },
-    {
      "stage": {
       "background": "bg bridge_night",
       "sprites": [
@@ -16412,16 +16184,16 @@
     },
     {
      "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern",
-      "cg last_lantern_ashes"
+      "bg bridge_night"
      ],
      "sprites": [
       "hana pout",
       "daichi grin",
       "daichi sigh",
+      "hana surprised",
       "hana happy",
-      "daichi smile"
+      "daichi smile",
+      "hana sad"
      ],
      "type": "PrefetchImages"
     },
@@ -18389,9 +18161,11 @@
      "sprites": [
       "hana happy",
       "hana surprised",
+      "hana sad",
       "hana pout",
       "daichi smile",
-      "daichi"
+      "daichi grin",
+      "daichi sigh"
      ],
      "type": "PrefetchImages"
     },
@@ -18536,20 +18310,6 @@
      "type": "Say"
     },
     {
-     "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern"
-     ],
-     "sprites": [
-      "hana happy",
-      "hana surprised",
-      "hana pout",
-      "daichi smile",
-      "daichi"
-     ],
-     "type": "PrefetchImages"
-    },
-    {
      "on": false,
      "type": "NvlPage"
     },
@@ -18573,21 +18333,6 @@
      "speaker": null,
      "text": "The festival lanterns were already lit when I reached the river.",
      "type": "Say"
-    },
-    {
-     "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern",
-      "cg last_lantern_ashes"
-     ],
-     "sprites": [
-      "hana happy",
-      "hana surprised",
-      "hana pout",
-      "daichi smile",
-      "daichi"
-     ],
-     "type": "PrefetchImages"
     },
     {
      "stage": {
@@ -18691,21 +18436,6 @@
      "text": "You came! I didn't think you {b}would{/b}.",
      "type": "Say",
      "voice": "voice/hana_001.wav"
-    },
-    {
-     "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern"
-     ],
-     "sprites": [
-      "hana happy",
-      "hana surprised",
-      "hana sad",
-      "hana pout",
-      "daichi smile",
-      "daichi"
-     ],
-     "type": "PrefetchImages"
     },
     {
      "sid": "start/c24e1d128d68",
@@ -19472,16 +19202,16 @@
     },
     {
      "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern"
+      "bg bridge_night"
      ],
      "sprites": [
       "hana sad",
       "hana happy",
       "hana pout",
       "daichi smile",
-      "hana surprised",
-      "daichi"
+      "daichi grin",
+      "daichi sigh",
+      "hana surprised"
      ],
      "type": "PrefetchImages"
     },
@@ -19658,16 +19388,16 @@
     },
     {
      "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern"
+      "bg bridge_night"
      ],
      "sprites": [
       "hana pout",
       "hana happy",
       "hana sad",
       "daichi smile",
-      "hana surprised",
-      "daichi"
+      "daichi grin",
+      "daichi sigh",
+      "hana surprised"
      ],
      "type": "PrefetchImages"
     },
@@ -20285,15 +20015,15 @@
     },
     {
      "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern"
+      "bg bridge_night"
      ],
      "sprites": [
       "daichi smile",
       "hana pout",
+      "daichi grin",
+      "daichi sigh",
       "hana surprised",
       "hana happy",
-      "daichi",
       "hana sad"
      ],
      "type": "PrefetchImages"
@@ -20404,21 +20134,6 @@
      "type": "Say"
     },
     {
-     "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern",
-      "cg last_lantern_ashes",
-      "cg last_lantern"
-     ],
-     "sprites": [
-      "daichi smile",
-      "hana pout",
-      "hana happy",
-      "daichi"
-     ],
-     "type": "PrefetchImages"
-    },
-    {
      "stage": {
       "background": "bg bridge_night",
       "sprites": [
@@ -20484,16 +20199,16 @@
     },
     {
      "backgrounds": [
-      "bg bridge_night",
-      "cg big_lantern",
-      "cg last_lantern_ashes"
+      "bg bridge_night"
      ],
      "sprites": [
       "hana pout",
       "daichi grin",
       "daichi sigh",
+      "hana surprised",
       "hana happy",
-      "daichi smile"
+      "daichi smile",
+      "hana sad"
      ],
      "type": "PrefetchImages"
     },

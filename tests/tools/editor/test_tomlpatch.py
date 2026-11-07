@@ -171,7 +171,7 @@ def test_ac_f42_14_build_details_one_plan_strict_parse_back():
     changed = {i + 1: line for i, line in enumerate(new) if line != old[i]}
     assert changed == {5: 'title = "Lanterns \\"2\\""', 6: 'version = "0.2.0"',
                        11: 'id = "lanterns"   # set a unique id before you release',
-                       18: 'icon = "gui/logo.png"   # a PNG in the game folder; unset = '
+                       19: 'icon = "gui/logo.png"   # a PNG in the game folder; unset = '
                            'the engine icon'}
     assert tomllib.loads("\n".join(new))["game"]["title"] == 'Lanterns "2"'
     # Parse-back: the same edit plus one unplanned line change is refused.
